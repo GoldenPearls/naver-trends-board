@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+data/trends.db
+data/trends.db-journal

@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>네이버 블로그 트렌드 분석기</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --tx:#14181f; --tx2:#616b7a; --tx3:#8b95a5;
+    --line:#e6e9ef; --accent:#03c75a; --accent-soft:#e7f9ee;
+    --new:#e0383b; --new-soft:#fdecec; --up:#1f6feb; --up-soft:#eaf1fe;
+    --bar:#03c75a; --bar2:#b9c2d0; --shadow:0 1px 2px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1216; --card:#171b21; --tx:#eef1f5; --tx2:#a3adba; --tx3:#78828f;
+      --line:#262c35; --accent:#2ee06f; --accent-soft:#12301f;
+      --new:#ff6b6e; --new-soft:#3a1b1d; --up:#7aa7ff; --up-soft:#16233c;
+      --bar:#2ee06f; --bar2:#3a434f; --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--tx);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-text-size-adjust:100%;
+    line-height:1.45;
+  }
+  header.top{
+    position:sticky; top:0; z-index:20;
+    background:var(--bg);
+    background:color-mix(in srgb,var(--bg) 88%, transparent);
+    backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line);
+    padding:12px 16px 8px;
+  }
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+  .brand small{font-weight:600;color:var(--tx3);font-size:12px;margin-left:auto}
+  .dates{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+  .dates::-webkit-scrollbar{display:none}
+  .dchip{
+    flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--tx2);
+    border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;
+    font-family:inherit;white-space:nowrap;
+  }
+  .dchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#06240f}
+  main{max-width:1080px;margin:0 auto;padding:14px 16px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+  .insight{margin-bottom:14px}
+  .insight h2{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}
+  .insight .meta{font-size:11.5px;color:var(--tx3);margin-bottom:10px}
+  .insight ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .insight li{border-left:3px solid var(--accent);padding:2px 0 2px 10px}
+  .insight li b{display:block;font-size:13.5px;margin-bottom:2px}
+  .insight li span{font-size:12.5px;color:var(--tx2);display:block}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card);
+        border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+  .tabs button{
+    font-family:inherit;font-size:11.5px;font-weight:700;color:var(--tx2);
+    background:transparent;border:0;border-radius:10px;padding:9px 2px;cursor:pointer;white-space:nowrap;
+  }
+  .tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
+  @media (prefers-color-scheme: dark){ .tabs button[aria-selected="true"]{color:var(--accent)} }
+  .toolbar{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;font-family:inherit;font-size:12.5px;font-weight:700;
+    border:1px solid var(--line);background:var(--card);color:var(--tx2);
+    border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap;
+  }
+  .chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .search{
+    display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:9px 12px;
+  }
+  .search input{
+    border:0;outline:0;background:transparent;color:var(--tx);font-family:inherit;
+    font-size:14px;width:100%;
+  }
+  .search span{color:var(--tx3);font-size:14px}
+  .summary{font-size:11.5px;color:var(--tx3);margin:0 2px 10px}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:760px){ .grid{grid-template-columns:1fr 1fr} }
+  @media (min-width:1040px){ .grid{grid-template-columns:1fr 1fr 1fr} }
+  .catcard h3{margin:0 0 10px;font-size:14.5px;display:flex;align-items:baseline;gap:8px}
+  .catcard h3 em{font-style:normal;font-size:11px;color:var(--tx3);font-weight:600}
+  ol.list{list-style:none;margin:0;padding:0}
+  ol.list li{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
+  ol.list li:first-child{border-top:0}
+  ol.list .r{flex:0 0 20px;text-align:right;color:var(--tx3);font-size:11px;font-variant-numeric:tabular-nums}
+  ol.list .k{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .b{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;font-variant-numeric:tabular-nums}
+  .b.new{background:var(--new-soft);color:var(--new)}
+  .b.up{background:var(--up-soft);color:var(--up)}
+  .b.flat{color:var(--tx3);font-weight:600}
+  .empty{padding:26px 6px;text-align:center;color:var(--tx3);font-size:13px}
+  .rate{margin:0 0 14px}
+  .rate .row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12.5px}
+  .rate .lab{flex:0 0 46%;color:var(--tx2)}
+  .rate .track{flex:1 1 auto;height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+  .rate .fill{height:100%;background:var(--accent);border-radius:999px}
+  .rate .val{flex:0 0 52px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+  .note{font-size:11.5px;color:var(--tx3);margin:0 0 12px}
+  .contents li{align-items:flex-start}
+  .contents .k{white-space:normal;line-height:1.35}
+  .contents .src{display:block;font-size:10.5px;color:var(--tx3);margin-top:1px}
+  .seg{display:flex;gap:6px;margin-bottom:12px}
+  .seg button{
+    flex:1 1 0;font-family:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);
+    background:var(--card);color:var(--tx2);border-radius:10px;padding:8px 6px;cursor:pointer;
+  }
+  .seg button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .cmp .row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12.5px}
+  .cmp .lab{flex:0 0 34%;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cmp .track{flex:1 1 auto;height:9px;background:var(--line);border-radius:999px;overflow:hidden}
+  .cmp .fill{height:100%;border-radius:999px;background:var(--bar)}
+  .cmp .val{flex:0 0 46px;text-align:right;font-variant-numeric:tabular-nums;color:var(--tx2);font-size:11.5px}
+  .cmp .top .fill{background:linear-gradient(90deg,var(--accent),#8be2ae)}
+  .trendwrap{padding:4px 2px 0}
+  .trendwrap svg{width:100%;height:auto;display:block}
+  .trendmeta{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);margin-top:6px}
+  .delta{font-size:12.5px;color:var(--tx2);margin:8px 2px 0}
+  .delta b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .gstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+  @media (min-width:760px){ .gstats{grid-template-columns:repeat(4,1fr)} }
+  .gstat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:var(--shadow)}
+  .gstat .gl{font-size:11px;color:var(--tx3);font-weight:600;margin-bottom:3px}
+  .gstat .gv{font-size:18px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+  .gstat .gs{font-size:11px;color:var(--tx2);margin-top:2px}
+  .g2{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+  @media (min-width:760px){ .g2{grid-template-columns:1fr 1fr} }
+  .gcard h3{margin:0 0 8px;font-size:14.5px;display:flex;align-items:center;gap:6px}
+  .gtag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:auto}
+  .gtag.home{background:var(--up-soft);color:var(--up)}
+  .gtag.srch{background:var(--accent-soft);color:var(--accent)}
+  .gkv{display:flex;flex-direction:column;gap:7px;margin:0;padding:0;list-style:none}
+  .gkv li{font-size:12.5px;line-height:1.45;padding-top:6px;border-top:1px solid var(--line)}
+  .gkv li:first-child{border-top:0;padding-top:0}
+  .gkv b{display:block;font-size:11.5px;color:var(--tx3);margin-bottom:1px}
+  .gex{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+  .gex .gt{font-size:11.5px;font-weight:700;color:var(--tx2);margin-bottom:5px}
+  .gex p{margin:4px 0;font-size:12.5px;background:var(--bg);border-radius:9px;padding:7px 9px;line-height:1.4}
+  .gtable{width:100%;border-collapse:collapse;font-size:12.5px}
+  .gtable th,.gtable td{text-align:left;padding:7px 6px;border-top:1px solid var(--line)}
+  .gtable th{border-top:0;font-size:11px;color:var(--tx3);font-weight:700}
+  .gtable td:nth-child(2),.gtable td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+  footer{
+    max-width:1080px;margin:18px auto 0;padding:0 16px calc(26px + env(safe-area-inset-bottom));
+  }
+  footer a{
+    display:block;text-align:center;text-decoration:none;font-weight:800;font-size:14px;
+    color:#06240f;background:var(--accent);border-radius:14px;padding:14px 12px;
+  }
+  footer p{font-size:11px;color:var(--tx3);text-align:center;margin:12px 0 0;line-height:1.6}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">📈 <span>네이버 블로그 트렌드</span><small id="stamp"></small></div>
+  <div class="dates" id="dates" role="group" aria-label="수집 날짜"></div>
+</header>
+
+<main>
+  <section class="card insight" id="insight"></section>
+  <nav class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-tab="guide">글쓰기 가이드</button>
+    <button role="tab" data-tab="search">검색 유입</button>
+    <button role="tab" data-tab="main">메인 유입</button>
+    <button role="tab" data-tab="compare">주제별 비교</button>
+    <button role="tab" data-tab="trend">주제별 트렌드</button>
+  </nav>
+  <div id="content"></div>
+</main>
+
+<footer>
+  <a href="prompt:네이버 블로그 트렌드 분석기에서 오늘 뜬 키워드 기준으로 맛집·뷰티 포스팅 글감 추천해 줘">✨ 이 트렌드로 포스팅 글감 추천받기</a>
+  <p id="foot">내 네이버 블로그 · 네이버 크리에이터 어드바이저 수집</p>
+</footer>
+
+<script>
+(function(){
+  var STATE = {
+    dates: [], date: null, snap: null,
+    tab: 'guide', q: '', pick: '전체', view: 'cat',
+    cmp: 'idx', topic: 0
+  };
+
+  var DEMO_PICK = '25-29세 여자';
+  var PICK_CHIPS = ['전체', '맛집', '패션·미용', '국내여행', '상품리뷰', DEMO_PICK];
+
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function badge(c){
+    if (c === 'new') return '<b class="b new">new</b>';
+    if (!c || c === '-') return '<b class="b flat">–</b>';
+    return '<b class="b up">▲' + esc(c) + '</b>';
+  }
+  function mmss(sec){
+    var m = Math.floor(sec/60), s = sec%60;
+    return m + 'm' + (s<10?'0':'') + s + 's';
+  }
+
+  /* ---------- boot ---------- */
+  function boot(){
+    var d = window.initialData;
+    if (d && d.ok && d.snapshot){
+      applyLoad(d);
+      render();
+    } else {
+      fetch('api/load').then(function(r){ return r.json(); }).then(function(j){
+        if (j && j.ok) { applyLoad(j); }
+        render();
+      }).catch(function(){ render(); });
+    }
+  }
+  function applyLoad(j){
+    STATE.dates = j.dates || [];
+    STATE.date = j.latest || (j.snapshot && j.snapshot.date) || null;
+    STATE.snap = j.snapshot || null;
+  }
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState !== 'visible') return;
+    fetch('api/load').then(function(r){ return r.json(); }).then(function(j){
+      if (!j || !j.ok) return;
+      var wasLatest = STATE.date === (STATE.snap && STATE.snap.date);
+      STATE.dates = j.dates || [];
+      if (wasLatest && j.snapshot && j.snapshot.date !== STATE.date){
+        STATE.date = j.latest; STATE.snap = j.snapshot; render();
+      } else {
+        renderDates();
+      }
+    }).catch(function(){});
+  });
+
+  /* ---------- render ---------- */
+  function render(){
+    renderDates();
+    renderInsight();
+    renderTabs();
+    renderContent();
+  }
+
+  function renderDates(){
+    var el = document.getElementById('dates');
+    if (!STATE.dates.length){
+      el.innerHTML = '';
+      return;
+    }
+    el.innerHTML = STATE.dates.map(function(d){
+      var on = d.date === STATE.date ? 'true' : 'false';
+      return '<button class="dchip" aria-pressed="' + on + '" data-date="' + esc(d.date) + '">' +
+        esc(d.label || d.date) + '</button>';
+    }).join('');
+    var stamp = document.getElementById('stamp');
+    if (STATE.snap && STATE.snap.collected_at) stamp.textContent = '수집 ' + STATE.snap.collected_at;
+    else stamp.textContent = '';
+  }
+
+  function renderInsight(){
+    var el = document.getElementById('insight');
+    var s = STATE.snap;
+    if (!s){ el.innerHTML = '<div class="empty">아직 수집된 데이터가 없어요.</div>'; return; }
+    var ins = s.insights || [];
+    var meta = s.label || s.date;
+    if (s.collected_at) meta += ' · 수집 ' + s.collected_at;
+    el.innerHTML =
+      '<h2>🎯 오늘의 공략 인사이트</h2>' +
+      '<div class="meta">' + esc(meta) + ' 기준</div>' +
+      (ins.length
+        ? '<ul>' + ins.map(function(i){
+            return '<li><b>' + esc(i.t) + '</b><span>' + esc(i.b) + '</span></li>';
+          }).join('') + '</ul>'
+        : '<div class="empty">인사이트가 아직 없어요.</div>');
+  }
+
+  function renderTabs(){
+    var btns = document.querySelectorAll('#tabs button');
+    for (var i=0;i<btns.length;i++){
+      btns[i].setAttribute('aria-selected', btns[i].getAttribute('data-tab') === STATE.tab ? 'true':'false');
+    }
+  }
+
+  function renderContent(){
+    var el = document.getElementById('content');
+    var s = STATE.snap;
+    if (!s){ el.innerHTML = '<div class="card empty">데이터를 불러오지 못했어요.</div>'; return; }
+    if (STATE.tab === 'guide') el.innerHTML = viewGuide(s);
+    else if (STATE.tab === 'search') el.innerHTML = viewSearch(s);
+    else if (STATE.tab === 'main') el.innerHTML = viewMain(s);
+    else if (STATE.tab === 'compare') el.innerHTML = viewCompare(s);
+    else el.innerHTML = viewTrend(s);
+  }
+
+  /* ---------- 글쓰기 가이드 ---------- */
+  function viewGuide(s){
+    var m = s.main || {};
+    var titles = (m.contents || []).map(function(c){ return String(c.title || ''); }).filter(Boolean);
+    var tCount = titles.length;
+    var lens = titles.map(function(t){ return t.length; });
+    var avgLen = tCount ? Math.round(lens.reduce(function(a,b){ return a+b; }, 0) / tCount) : 36;
+    var minLen = tCount ? Math.min.apply(null, lens) : 0;
+    var maxLen = tCount ? Math.max.apply(null, lens) : 0;
+    var hookCnt = titles.filter(function(t){ return /[?？“”"‘’'.…·!]/.test(t); }).length;
+    var numCnt = titles.filter(function(t){ return /\d/.test(t); }).length;
+    var ellCnt = titles.filter(function(t){ return /(\.\.|…)/.test(t); }).length;
+
+    var cats = (s.search && s.search.categories) || [];
+    var kwTotal = 0;
+    cats.forEach(function(c){ kwTotal += (c.items || []).length; });
+    var homeRate = (m.rate && m.rate[0] && m.rate[0].pct) ? m.rate[0].pct.toFixed(1) + '%' : '80%';
+
+    var cmpMap = {};
+    (s.compare || []).forEach(function(g){
+      (g.items || []).forEach(function(it){ cmpMap[it.cat] = it; });
+    });
+
+    var g = s.guide || {};
+    var homeEx = g.home_examples || pickFallbackHome(cats);
+    var srchEx = g.search_examples || pickFallbackSearch(cats);
+
+    var statsHtml = '<div class="gstats">' +
+      '<div class="gstat"><div class="gl">분석 제목·키워드 수</div><div class="gv">' + tCount + '개 · ' + kwTotal + '개</div><div class="gs">메인 상위 ' + tCount + ' + 검색 ' + cats.length + '주제</div></div>' +
+      '<div class="gstat"><div class="gl">메인 제목 평균 길이</div><div class="gv">' + avgLen + '자</div><div class="gs">최단 ' + minLen + '자 ~ 최장 ' + maxLen + '자</div></div>' +
+      '<div class="gstat"><div class="gl">후킹·구두점 활용</div><div class="gv">' + hookCnt + '/' + (tCount||1) + '개</div><div class="gs">말줄임(..) ' + ellCnt + '개 · 숫자 ' + numCnt + '개</div></div>' +
+      '<div class="gstat"><div class="gl">권장 소제목 개수</div><div class="gv">3~6개</div><div class="gs">홈판 3~4개 · 검색 4~6개</div></div>' +
+    '</div>';
+
+    var cmpHtml = '<div class="g2">' +
+      '<article class="card gcard">' +
+        '<h3>🏠 홈판용 제목 특징 <span class="gtag home">모바일 홈판 ' + esc(homeRate) + '</span></h3>' +
+        '<ul class="gkv">' +
+          '<li><b>제목 개수 · 길이</b>메인 상위 ' + tCount + '개 기준 평균 ' + avgLen + '자 (권장 28~42자)</li>' +
+          '<li><b>제목 문법</b>큰따옴표(“ ”)·말줄임(.. / …)·물음표(?)·숫자(가격/일수/순위)로 궁금증 유발</li>' +
+          '<li><b>키워드 배치</b>브랜드·인물·핵심 사건을 앞 15자에 두고, 뒷부분은 반전·결론 생략으로 클릭 유도</li>' +
+          '<li><b>본문·소제목</b>소제목 <b>3~4개</b> · 첫 3줄 안에 결론·실물 사진 배치(짧고 빠른 호흡)</li>' +
+        '</ul>' +
+        '<div class="gex"><div class="gt">오늘 키워드 홈판용 제목 예시</div>' +
+          homeEx.map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('') +
+        '</div>' +
+      '</article>' +
+      '<article class="card gcard">' +
+        '<h3>🔍 검색용 제목 특징 <span class="gtag srch">검색 유입 공략</span></h3>' +
+        '<ul class="gkv">' +
+          '<li><b>제목 개수 · 길이</b>검색 ' + kwTotal + '개 키워드 기준 권장 <b>20~32자</b> (모바일 2줄 이내)</li>' +
+          '<li><b>제목 문법</b>[지역/브랜드] + [핵심 키워드] + [메뉴/제품] + [가격·후기·기간] 직관 조합</li>' +
+          '<li><b>키워드 배치</b>실제 검색어를 맨 앞 15자 안에 그대로 넣고 특수문자·과장 생략</li>' +
+          '<li><b>본문·소제목</b>소제목 <b>4~6개</b> · 정보 요약표(위치·가격·시간) + 장단점·총평 구조</li>' +
+        '</ul>' +
+        '<div class="gex"><div class="gt">오늘 키워드 검색용 제목 예시</div>' +
+          srchEx.map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('') +
+        '</div>' +
+      '</article>' +
+    '</div>';
+
+    var topicSpecs = [
+      {cat:'맛집', sub:'4~5개', photo:'12~15장', tip:'메뉴·가격표 먼저, 웨이팅·주차·재방문 의사 소제목 분리'},
+      {cat:'패션·미용', sub:'3~4개', photo:'10~15장', tip:'체류시간이 짧아 첫 컷에 전체 착장·발색, 사이즈/피부타입 요약'},
+      {cat:'상품리뷰', sub:'4~5개', photo:'10~12장', tip:'언박싱·실물 디테일·장단점·추천 대상 순으로 소제목 구성'},
+      {cat:'국내여행', sub:'5~6개', photo:'15~20장', tip:'코스·입장료·주차·포토스팟·주변 맛집 순으로 체류시간 확보'}
+    ];
+    var rowsHtml = topicSpecs.map(function(sp){
+      var sec = cmpMap[sp.cat] ? mmss(cmpMap[sp.cat].sec) : '-';
+      return '<tr><td><b>' + esc(sp.cat) + '</b><br><span style="font-size:11px;color:var(--tx3)">평균 ' + sec + '</span></td>' +
+        '<td>' + esc(sp.sub) + '</td><td>' + esc(sp.photo) + '</td>' +
+        '<td style="color:var(--tx2)">' + esc(sp.tip) + '</td></tr>';
+    }).join('');
+
+    var bodyCard = '<article class="card">' +
+      '<h3 style="margin:0 0 8px;font-size:14.5px">📝 주제별 글의 특징 &amp; 소제목·사진 기준</h3>' +
+      '<p class="note">주제별 평균 사용시간(체류시간)에 맞춘 본문 분량·소제목 개수 가이드예요. 한 문단은 모바일 기준 2~3줄로 짧게 끊는 게 좋아요.</p>' +
+      '<table class="gtable"><thead><tr><th>주제</th><th>소제목</th><th>사진</th><th>핵심 구성 특징</th></tr></thead>' +
+      '<tbody>' + rowsHtml + '</tbody></table>' +
+    '</article>';
+
+    return statsHtml + cmpHtml + bodyCard;
+  }
+
+  function pickFallbackHome(cats){
+    var k1 = (cats[0] && cats[0].items && cats[0].items[0]) ? cats[0].items[0].k : '스타벅스 헬로키티';
+    var k2 = (cats[1] && cats[1].items && cats[1].items[2]) ? cats[1].items[2].k : '올리브영 세일';
+    return [
+      k1 + ', 오픈런 안 해도 구하는 법.. (실물 색감 후기)',
+      '이번 ' + k2 + ' 진짜 살 것만 골랐더니.. 총 금액 실화?'
+    ];
+  }
+  function pickFallbackSearch(cats){
+    var k1 = (cats[0] && cats[0].items && cats[0].items[0]) ? cats[0].items[0].k : '스타벅스 헬로키티';
+    var k2 = (cats[1] && cats[1].items && cats[1].items[2]) ? cats[1].items[2].k : '올리브영 세일';
+    return [
+      k1 + ' 가격 종류 판매기간 내돈내산 솔직 후기',
+      k2 + ' 추천템 5가지 할인 기간 구매 팁 정리'
+    ];
+  }
+
+  /* ---------- 검색 유입 ---------- */
+  function viewSearch(s){
+    var search = s.search || {};
+    var cats = search.categories || [];
+    var demos = search.demographics || [];
+    var pool = STATE.view === 'demo' ? demos : cats;
+    var q = STATE.q.trim().toLowerCase();
+
+    var cards = pool.filter(function(c){
+      if (STATE.pick !== '전체') return c.name === STATE.pick;
+      return true;
+    });
+    if (!cards.length && STATE.pick !== '전체'){
+      cards = pool;
+    }
+
+    var rows = 0, news = 0, big = 0;
+    cards.forEach(function(c){
+      (c.items || []).forEach(function(it){
+        rows++;
+        if (it.c === 'new') news++;
+        else if (it.c !== '-' && Number(it.c) >= 10) big++;
+      });
+    });
+
+    var html = '<div class="toolbar">' +
+      '<div class="chips">' + PICK_CHIPS.map(function(p){
+        return '<button class="chip" data-pick="' + esc(p) + '" aria-pressed="' +
+          (STATE.pick === p ? 'true':'false') + '">' + esc(p) + '</button>';
+      }).join('') + '</div>' +
+      '<label class="search"><span>🔍</span><input id="q" type="search" placeholder="키워드 검색 (예: 스타벅스, 크리스마스)" value="' + esc(STATE.q) + '"></label>' +
+      '</div>' +
+      '<p class="summary">' + esc(s.label || s.date) + ' · ' + cards.length + '개 카드 · 키워드 ' + rows +
+      '개 · <b style="color:var(--new)">new ' + news + '</b> · ▲10 이상 ' + big + '</p>';
+
+    var body = cards.map(function(c){
+      var items = (c.items || []).map(function(it, i){
+        return {it: it, rank: i + 1};
+      }).filter(function(x){
+        return !q || String(x.it.k).toLowerCase().indexOf(q) >= 0;
+      });
+      if (!items.length && q) return '';
+      return '<article class="card catcard">' +
+        '<h3>' + esc(c.name) + ' <em>' + (c.items ? c.items.length : 0) + '개</em></h3>' +
+        '<ol class="list">' + items.map(function(x){
+          return '<li><span class="r">' + x.rank + '</span>' +
+            '<span class="k">' + esc(x.it.k) + '</span>' + badge(x.it.c) + '</li>';
+        }).join('') + '</ol></article>';
+    }).join('');
+
+    if (!body) body = '<div class="card empty">조건에 맞는 키워드가 없어요.</div>';
+    return html + '<div class="grid">' + body + '</div>';
+  }
+
+  /* ---------- 메인 유입 ---------- */
+  function viewMain(s){
+    var m = s.main || {};
+    var rate = m.rate || [];
+    var contents = m.contents || [];
+    var maxPct = 100;
+    var rateHtml = rate.map(function(r){
+      var w = Math.max(2, Math.min(100, (r.pct / maxPct) * 100));
+      return '<div class="row"><span class="lab">' + esc(r.label) + '</span>' +
+        '<span class="track"><span class="fill" style="width:' + w.toFixed(1) + '%"></span></span>' +
+        '<span class="val">' + r.pct.toFixed(1) + '%</span></div>';
+    }).join('');
+
+    var contentsHtml = contents.map(function(c){
+      return '<li><span class="r">' + c.rank + '</span><span class="k">' + esc(c.title) +
+        (c.blog ? '<span class="src">blog.naver.com/' + esc(c.blog) + '</span>' : '') +
+        '</span></li>';
+    }).join('');
+
+    return '<div class="card" style="margin-bottom:12px">' +
+      '<h3 style="margin:0 0 10px;font-size:14.5px">네이버 메인 유입률</h3>' +
+      '<div class="rate">' + rateHtml + '</div>' +
+      '<p class="note">범례의 스포츠판·엔터판·기타는 차트에 수치 라벨이 없어 제외(합계 7.4%).</p>' +
+      '</div>' +
+      '<div class="card">' +
+      '<h3 style="margin:0 0 4px;font-size:14.5px">네이버 메인에서 많이 유입된 콘텐츠</h3>' +
+      '<p class="note">시장 전체 순위(다른 블로그 글 링크) — 메인에 먹히는 제목 문법 참고용.</p>' +
+      '<ol class="list contents">' + contentsHtml + '</ol></div>';
+  }
+
+  /* ---------- 주제별 비교 ---------- */
+  function viewCompare(s){
+    var groups = s.compare || [];
+    var key = STATE.cmp;
+    var all = [];
+    groups.forEach(function(g){ (g.items||[]).forEach(function(it){ all.push(it); }); });
+    var max = 1;
+    all.forEach(function(it){ var v = key === 'idx' ? it.idx : it.sec; if (v > max) max = v; });
+
+    var seg = '<div class="seg">' +
+      '<button data-cmp="idx" aria-pressed="' + (key==='idx') + '">조회수 지수</button>' +
+      '<button data-cmp="sec" aria-pressed="' + (key==='sec') + '">평균 사용시간</button>' +
+      '</div>';
+
+    var cards = groups.map(function(g){
+      var items = (g.items || []).slice().sort(function(a,b){
+        return (key==='idx'? b.idx-a.idx : b.sec-a.sec);
+      });
+      var rows = items.map(function(it, i){
+        var v = key === 'idx' ? it.idx : it.sec;
+        var w = Math.max(2, Math.min(100, (v / max) * 100));
+        var val = key === 'idx' ? String(it.idx) : mmss(it.sec);
+        return '<div class="row' + (i===0?' top':'') + '"><span class="lab">' + esc(it.cat) + '</span>' +
+          '<span class="track"><span class="fill" style="width:' + w.toFixed(1) + '%"></span></span>' +
+          '<span class="val">' + val + '</span></div>';
+      }).join('');
+      return '<article class="card cmp"><h3 style="margin:0 0 10px;font-size:14px">' + esc(g.group) + '</h3>' + rows + '</article>';
+    }).join('');
+
+    return seg +
+      '<p class="note">시장 평균 데이터예요(내 블로그 수치 아님). 조회수 지수는 맛집=100 기준 상대값, 사용시간은 막대·축(2m38s/5m17s) 기반 근사치.</p>' +
+      '<div class="grid">' + cards + '</div>';
+  }
+
+  /* ---------- 주제별 트렌드 ---------- */
+  function viewTrend(s){
+    var t = s.trend || {};
+    var topics = t.topics || [];
+    var dates = t.dates || [];
+    if (!topics.length) return '<div class="card empty">주제별 트렌드 데이터가 없어요.</div>';
+    if (STATE.topic >= topics.length) STATE.topic = 0;
+    var cur = topics[STATE.topic];
+    var pts = cur.points || [];
+    var n = pts.length;
+    var W = 320, H = 96, pad = 8;
+    var x = function(i){ return pad + (W - 2*pad) * (n>1 ? i/(n-1) : 0); };
+    var y = function(v){ return H - pad - (H - 2*pad) * (v/100); };
+    var line = pts.map(function(v,i){ return (i? 'L':'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+    var area = line + ' L' + x(n-1).toFixed(1) + ',' + (H-pad) + ' L' + x(0).toFixed(1) + ',' + (H-pad) + ' Z';
+    var dots = pts.map(function(v,i){
+      return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + (i===n-1?3.2:1.8) + '" fill="var(--accent)"/>';
+    }).join('');
+    var first = pts[0], last = pts[n-1], prev = n>1 ? pts[n-2] : last;
+    var diff = last - prev;
+    var arrow = diff > 0 ? '▲' : (diff < 0 ? '▼' : '–');
+
+    var chips = topics.map(function(tp, i){
+      return '<button class="chip" data-topic="' + i + '" aria-pressed="' + (i===STATE.topic?'true':'false') + '">' + esc(tp.name) + '</button>';
+    }).join('');
+
+    return '<div class="toolbar"><div class="chips">' + chips + '</div></div>' +
+      '<div class="card">' +
+      '<h3 style="margin:0 0 6px;font-size:14.5px">' + esc(cur.name) + ' · 최근 ' + n + '일</h3>' +
+      '<div class="trendwrap"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(cur.name) + ' 추이">' +
+        '<path d="' + area + '" fill="var(--accent-soft)"/>' +
+        '<path d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+        dots +
+      '</svg></div>' +
+      '<div class="trendmeta"><span>' + esc(dates[0] || '') + '</span><span>' + esc(dates[Math.floor(n/2)] || '') + '</span><span>' + esc(dates[n-1] || '') + '</span></div>' +
+      '<p class="delta">최근 ' + arrow + ' <b>' + last + '</b> / 100 · 전일 ' + prev + ' · 15일 최저 ' +
+        Math.min.apply(null, pts) + ' · 최고 ' + Math.max.apply(null, pts) + '</p>' +
+      '<p class="note" style="margin:8px 0 0">축 수치가 없는 그래프라 15일 내 상대 위치(0~100)로 환산했어요.</p>' +
+      '</div>';
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('[data-tab],[data-pick],[data-date],[data-cmp],[data-topic]') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-tab')){
+      STATE.tab = t.getAttribute('data-tab');
+      if (STATE.tab !== 'search') STATE.q = '';
+      render();
+      return;
+    }
+    if (t.hasAttribute('data-pick')){
+      var p = t.getAttribute('data-pick');
+      STATE.pick = p;
+      STATE.view = (p === DEMO_PICK) ? 'demo' : 'cat';
+      renderContent();
+      return;
+    }
+    if (t.hasAttribute('data-date')){
+      loadDate(t.getAttribute('data-date'));
+      return;
+    }
+    if (t.hasAttribute('data-cmp')){
+      STATE.cmp = t.getAttribute('data-cmp');
+      renderContent();
+      return;
+    }
+    if (t.hasAttribute('data-topic')){
+      STATE.topic = Number(t.getAttribute('data-topic')) || 0;
+      renderContent();
+      return;
+    }
+  });
+
+  document.addEventListener('input', function(e){
+    if (e.target && e.target.id === 'q' && STATE.snap){
+      STATE.q = e.target.value;
+      var el = document.getElementById('content');
+      var pos = e.target.selectionStart;
+      el.innerHTML = viewSearch(STATE.snap);
+      var again = document.getElementById('q');
+      if (again){ again.focus(); try { again.setSelectionRange(pos, pos); } catch(_){} }
+    }
+  });
+
+  function loadDate(date){
+    if (!date || date === STATE.date) return;
+    fetch('api/snapshot?date=' + encodeURIComponent(date))
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.ok && j.snapshot){
+          STATE.date = date;
+          STATE.snap = j.snapshot;
+          render();
+        }
+      }).catch(function(){});
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
