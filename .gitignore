@@ -3,3 +3,5 @@ __pycache__/
 data/trends.db
 data/trends.db-journal
 data/index.json
+public/
+.vercel
