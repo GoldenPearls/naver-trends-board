@@ -6,15 +6,15 @@
 <title>네이버 블로그 트렌드 분석기</title>
 <style>
   :root{
-    --bg:#f6f7f9; --card:#ffffff; --tx:#14181f; --tx2:#616b7a; --tx3:#8b95a5;
-    --line:#e6e9ef; --accent:#03c75a; --accent-soft:#e7f9ee;
-    --new:#e0383b; --new-soft:#fdecec; --up:#1f6feb; --up-soft:#eaf1fe;
+    --bg:#f6f7f9; --card:#ffffff; --tx:#14181f; --tx2:#4e5968; --tx3:#5f6b7a;
+    --line:#e6e9ef; --accent:#03c75a; --accent-tx:#007a36; --accent-soft:#e7f9ee;
+    --new:#c42b2e; --new-soft:#fdecec; --up:#1a5fd0; --up-soft:#eaf1fe;
     --bar:#03c75a; --bar2:#b9c2d0; --shadow:0 1px 2px rgba(16,24,40,.05);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0f1216; --card:#171b21; --tx:#eef1f5; --tx2:#a3adba; --tx3:#78828f;
-      --line:#262c35; --accent:#2ee06f; --accent-soft:#12301f;
+      --bg:#0f1216; --card:#171b21; --tx:#eef1f5; --tx2:#b4bdc8; --tx3:#8f99a6;
+      --line:#262c35; --accent:#2ee06f; --accent-tx:#2ee06f; --accent-soft:#12301f;
       --new:#ff6b6e; --new-soft:#3a1b1d; --up:#7aa7ff; --up-soft:#16233c;
       --bar:#2ee06f; --bar2:#3a434f; --shadow:none;
     }
@@ -41,19 +41,19 @@
   .dates::-webkit-scrollbar{display:none}
   .dchip{
     flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--tx2);
-    border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;
+    border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;cursor:pointer;
     font-family:inherit;white-space:nowrap;
   }
-  .dchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#06240f}
+  .dchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent-tx);color:#06240f}
   main{max-width:1080px;margin:0 auto;padding:14px 16px 0}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
   .insight{margin-bottom:14px}
   .insight h2{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}
-  .insight .meta{font-size:11.5px;color:var(--tx3);margin-bottom:10px}
+  .insight .meta{font-size:12px;color:var(--tx3);margin-bottom:10px}
   .insight ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
   .insight li{border-left:3px solid var(--accent);padding:2px 0 2px 10px}
   .insight li b{display:block;font-size:13.5px;margin-bottom:2px}
-  .insight li span{font-size:12.5px;color:var(--tx2);display:block}
+  .insight li span{font-size:13px;color:var(--tx2);display:block}
   header.top{padding-bottom:0}
   .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:6px -16px 0;padding:0 12px}
   .tabs::-webkit-scrollbar{display:none}
@@ -61,25 +61,33 @@
     flex:1 0 auto;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--tx3);
     background:transparent;border:0;border-bottom:2.5px solid transparent;padding:9px 8px 8px;cursor:pointer;white-space:nowrap;
   }
-  .tabs button[aria-selected="true"]{color:var(--tx);border-bottom-color:var(--accent)}
-  .insight details summary{list-style:none;cursor:pointer;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--accent)}
+  .tabs button[aria-selected="true"]{color:var(--tx);border-bottom-color:var(--accent-tx)}
+  .insight details summary{list-style:none;cursor:pointer;margin-top:10px;font-size:13px;font-weight:700;color:var(--accent-tx)}
   .insight details summary::-webkit-details-marker{display:none}
   .insight details[open] summary{display:none}
   .insight details ul{margin-top:9px}
   a.k{color:inherit;text-decoration:none}
-  a.k:hover{color:var(--accent);text-decoration:underline}
+  a.k:hover{color:var(--accent-tx);text-decoration:underline}
   .gtable td:first-child{white-space:nowrap}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  @media (prefers-color-scheme: dark){ .tabs button[aria-selected="true"]{color:var(--accent)} }
+  :focus-visible{outline:2px solid var(--accent-tx);outline-offset:2px}
+  .chip,.seg button,.tabs button{min-height:44px}
+  .dchip{min-height:40px}
+  .chip,.dchip,.seg button,.tabs button,footer a,a.k{transition:background-color .15s,color .15s,border-color .15s,opacity .15s}
+  button:active,footer a:active{opacity:.7}
+  ol.list li{padding:8px 0}
+  .ic{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+  .brand .ic{color:var(--accent-tx);width:20px;height:20px}
+  h2 .ic,h3 .ic{color:var(--accent-tx)}
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;scroll-behavior:auto!important} }
   .toolbar{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
   .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .chips::-webkit-scrollbar{display:none}
   .chip{
-    flex:0 0 auto;font-family:inherit;font-size:12.5px;font-weight:700;
+    flex:0 0 auto;font-family:inherit;font-size:13px;font-weight:700;
     border:1px solid var(--line);background:var(--card);color:var(--tx2);
     border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap;
   }
-  .chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .chip[aria-pressed="true"]{border-color:var(--accent-tx);color:var(--accent-tx);background:var(--accent-soft)}
   .search{
     display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
     border-radius:12px;padding:9px 12px;
@@ -89,71 +97,71 @@
     font-size:14px;width:100%;
   }
   .search span{color:var(--tx3);font-size:14px}
-  .summary{font-size:11.5px;color:var(--tx3);margin:0 2px 10px}
+  .summary{font-size:12px;color:var(--tx3);margin:0 2px 10px}
   .grid{display:grid;grid-template-columns:1fr;gap:12px}
   @media (min-width:760px){ .grid{grid-template-columns:1fr 1fr} }
   @media (min-width:1040px){ .grid{grid-template-columns:1fr 1fr 1fr} }
   .catcard h3{margin:0 0 10px;font-size:14.5px;display:flex;align-items:baseline;gap:8px}
-  .catcard h3 em{font-style:normal;font-size:11px;color:var(--tx3);font-weight:600}
+  .catcard h3 em{font-style:normal;font-size:12px;color:var(--tx3);font-weight:600}
   ol.list{list-style:none;margin:0;padding:0}
   ol.list li{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
   ol.list li:first-child{border-top:0}
-  ol.list .r{flex:0 0 20px;text-align:right;color:var(--tx3);font-size:11px;font-variant-numeric:tabular-nums}
+  ol.list .r{flex:0 0 20px;text-align:right;color:var(--tx3);font-size:12px;font-variant-numeric:tabular-nums}
   ol.list .k{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .b{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;font-variant-numeric:tabular-nums}
+  .b{flex:0 0 auto;font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;font-variant-numeric:tabular-nums}
   .b.new{background:var(--new-soft);color:var(--new)}
   .b.up{background:var(--up-soft);color:var(--up)}
   .b.flat{color:var(--tx3);font-weight:600}
   .empty{padding:26px 6px;text-align:center;color:var(--tx3);font-size:13px}
   .rate{margin:0 0 14px}
-  .rate .row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12.5px}
+  .rate .row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
   .rate .lab{flex:0 0 46%;color:var(--tx2)}
   .rate .track{flex:1 1 auto;height:10px;background:var(--line);border-radius:999px;overflow:hidden}
   .rate .fill{height:100%;background:var(--accent);border-radius:999px}
   .rate .val{flex:0 0 52px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
-  .note{font-size:11.5px;color:var(--tx3);margin:0 0 12px}
+  .note{font-size:12px;color:var(--tx3);margin:0 0 12px}
   .contents li{align-items:flex-start}
   .contents .k{white-space:normal;line-height:1.35}
-  .contents .src{display:block;font-size:10.5px;color:var(--tx3);margin-top:1px}
+  .contents .src{display:block;font-size:12px;color:var(--tx3);margin-top:1px}
   .seg{display:flex;gap:6px;margin-bottom:12px}
   .seg button{
-    flex:1 1 0;font-family:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);
+    flex:1 1 0;font-family:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);
     background:var(--card);color:var(--tx2);border-radius:10px;padding:8px 6px;cursor:pointer;
   }
-  .seg button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-  .cmp .row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12.5px}
+  .seg button[aria-pressed="true"]{border-color:var(--accent-tx);color:var(--accent-tx);background:var(--accent-soft)}
+  .cmp .row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
   .cmp .lab{flex:0 0 34%;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cmp .track{flex:1 1 auto;height:9px;background:var(--line);border-radius:999px;overflow:hidden}
   .cmp .fill{height:100%;border-radius:999px;background:var(--bar)}
-  .cmp .val{flex:0 0 46px;text-align:right;font-variant-numeric:tabular-nums;color:var(--tx2);font-size:11.5px}
+  .cmp .val{flex:0 0 46px;text-align:right;font-variant-numeric:tabular-nums;color:var(--tx2);font-size:12px}
   .cmp .top .fill{background:linear-gradient(90deg,var(--accent),#8be2ae)}
   .trendwrap{padding:4px 2px 0}
   .trendwrap svg{width:100%;height:auto;display:block}
-  .trendmeta{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);margin-top:6px}
-  .delta{font-size:12.5px;color:var(--tx2);margin:8px 2px 0}
-  .delta b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .trendmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--tx3);margin-top:6px}
+  .delta{font-size:13px;color:var(--tx2);margin:8px 2px 0}
+  .delta b{color:var(--accent-tx);font-variant-numeric:tabular-nums}
   .gstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
   @media (min-width:760px){ .gstats{grid-template-columns:repeat(4,1fr)} }
   .gstat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:var(--shadow)}
-  .gstat .gl{font-size:11px;color:var(--tx3);font-weight:600;margin-bottom:3px}
+  .gstat .gl{font-size:12px;color:var(--tx3);font-weight:600;margin-bottom:3px}
   .gstat .gv{font-size:18px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
-  .gstat .gs{font-size:11px;color:var(--tx2);margin-top:2px}
+  .gstat .gs{font-size:12px;color:var(--tx2);margin-top:2px}
   .g2{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
   @media (min-width:760px){ .g2{grid-template-columns:1fr 1fr} }
   .gcard h3{margin:0 0 8px;font-size:14.5px;display:flex;align-items:center;gap:6px}
-  .gtag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:auto}
+  .gtag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:auto}
   .gtag.home{background:var(--up-soft);color:var(--up)}
-  .gtag.srch{background:var(--accent-soft);color:var(--accent)}
+  .gtag.srch{background:var(--accent-soft);color:var(--accent-tx)}
   .gkv{display:flex;flex-direction:column;gap:7px;margin:0;padding:0;list-style:none}
-  .gkv li{font-size:12.5px;line-height:1.45;padding-top:6px;border-top:1px solid var(--line)}
+  .gkv li{font-size:13px;line-height:1.45;padding-top:6px;border-top:1px solid var(--line)}
   .gkv li:first-child{border-top:0;padding-top:0}
-  .gkv b{display:block;font-size:11.5px;color:var(--tx3);margin-bottom:1px}
+  .gkv b{display:block;font-size:12px;color:var(--tx3);margin-bottom:1px}
   .gex{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
-  .gex .gt{font-size:11.5px;font-weight:700;color:var(--tx2);margin-bottom:5px}
-  .gex p{margin:4px 0;font-size:12.5px;background:var(--bg);border-radius:9px;padding:7px 9px;line-height:1.4}
-  .gtable{width:100%;border-collapse:collapse;font-size:12.5px}
+  .gex .gt{font-size:12px;font-weight:700;color:var(--tx2);margin-bottom:5px}
+  .gex p{margin:4px 0;font-size:13px;background:var(--bg);border-radius:9px;padding:7px 9px;line-height:1.4}
+  .gtable{width:100%;border-collapse:collapse;font-size:13px}
   .gtable th,.gtable td{text-align:left;padding:7px 6px;border-top:1px solid var(--line)}
-  .gtable th{border-top:0;font-size:11px;color:var(--tx3);font-weight:700}
+  .gtable th{border-top:0;font-size:12px;color:var(--tx3);font-weight:700}
   .gtable td:nth-child(2),.gtable td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
   footer{
     max-width:1080px;margin:18px auto 0;padding:0 16px calc(26px + env(safe-area-inset-bottom));
@@ -162,12 +170,12 @@
     display:block;text-align:center;text-decoration:none;font-weight:800;font-size:14px;
     color:#06240f;background:var(--accent);border-radius:14px;padding:14px 12px;
   }
-  footer p{font-size:11px;color:var(--tx3);text-align:center;margin:12px 0 0;line-height:1.6}
+  footer p{font-size:12px;color:var(--tx3);text-align:center;margin:12px 0 0;line-height:1.6}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">📈 <span>네이버 블로그 트렌드</span><small id="stamp"></small></div>
+  <div class="brand"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg><span>네이버 블로그 트렌드</span><small id="stamp"></small></div>
   <div class="dates" id="dates" role="group" aria-label="수집 날짜"></div>
   <nav class="tabs" id="tabs" role="tablist">
     <button role="tab" data-tab="guide">글쓰기 가이드</button>
@@ -184,7 +192,7 @@
 </main>
 
 <footer>
-  <a href="prompt:네이버 블로그 트렌드 분석기에서 오늘 뜬 키워드 기준으로 맛집·뷰티 포스팅 글감 추천해 줘">✨ 이 트렌드로 포스팅 글감 추천받기</a>
+  <a href="prompt:네이버 블로그 트렌드 분석기에서 오늘 뜬 키워드 기준으로 맛집·뷰티 포스팅 글감 추천해 줘"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg> 이 트렌드로 포스팅 글감 추천받기</a>
   <p id="foot">내 네이버 블로그 · 네이버 크리에이터 어드바이저 수집</p>
 </footer>
 
@@ -196,6 +204,13 @@
     cmp: 'idx', topic: 0
   };
 
+  function svg(d){ return '<svg class="ic" aria-hidden="true" viewBox="0 0 24 24">' + d + '</svg>'; }
+  var IC = { // Lucide 아이콘 (ISC)
+    target: svg('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'),
+    home: svg('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+    search: svg('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+    pen: svg('<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7.4 18.6a2 2 0 0 1-.9.5l-2.9.8.8-2.9a2 2 0 0 1 .5-.8z"/>')
+  };
   var DEMO_PICK = '25-29세 여자';
   var PICK_CHIPS = ['전체', '맛집', '패션·미용', '국내여행', '상품리뷰', DEMO_PICK];
 
@@ -314,7 +329,7 @@
     var meta = s.label || s.date;
     if (s.collected_at) meta += ' · 수집 ' + s.collected_at;
     el.innerHTML =
-      '<h2>🎯 오늘의 공략 인사이트</h2>' +
+      '<h2>' + IC.target + '오늘의 공략 인사이트</h2>' +
       '<div class="meta">' + esc(meta) + ' 기준</div>' +
       (ins.length
         ? '<ul>' + ins.slice(0,2).map(insLi).join('') + '</ul>' +
@@ -377,7 +392,7 @@
 
     var cmpHtml = '<div class="g2">' +
       '<article class="card gcard">' +
-        '<h3>🏠 홈판용 제목 특징 <span class="gtag home">모바일 홈판 ' + esc(homeRate) + '</span></h3>' +
+        '<h3>' + IC.home + '홈판용 제목 특징 <span class="gtag home">모바일 홈판 ' + esc(homeRate) + '</span></h3>' +
         '<ul class="gkv">' +
           '<li><b>제목 개수 · 길이</b>메인 상위 ' + tCount + '개 기준 평균 ' + avgLen + '자 (권장 28~42자)</li>' +
           '<li><b>제목 문법</b>큰따옴표(“ ”)·말줄임(.. / …)·물음표(?)·숫자(가격/일수/순위)로 궁금증 유발</li>' +
@@ -389,7 +404,7 @@
         '</div>' +
       '</article>' +
       '<article class="card gcard">' +
-        '<h3>🔍 검색용 제목 특징 <span class="gtag srch">검색 유입 공략</span></h3>' +
+        '<h3>' + IC.search + '검색용 제목 특징 <span class="gtag srch">검색 유입 공략</span></h3>' +
         '<ul class="gkv">' +
           '<li><b>제목 개수 · 길이</b>검색 ' + kwTotal + '개 키워드 기준 권장 <b>20~32자</b> (모바일 2줄 이내)</li>' +
           '<li><b>제목 문법</b>[지역/브랜드] + [핵심 키워드] + [메뉴/제품] + [가격·후기·기간] 직관 조합</li>' +
@@ -410,13 +425,13 @@
     ];
     var rowsHtml = topicSpecs.map(function(sp){
       var sec = cmpMap[sp.cat] ? mmss(cmpMap[sp.cat].sec) : '-';
-      return '<tr><td><b>' + esc(sp.cat) + '</b><br><span style="font-size:11px;color:var(--tx3)">평균 ' + sec + '</span></td>' +
+      return '<tr><td><b>' + esc(sp.cat) + '</b><br><span style="font-size:12px;color:var(--tx3)">평균 ' + sec + '</span></td>' +
         '<td>' + esc(sp.sub) + '</td><td>' + esc(sp.photo) + '</td>' +
         '<td style="color:var(--tx2)">' + esc(sp.tip) + '</td></tr>';
     }).join('');
 
     var bodyCard = '<article class="card">' +
-      '<h3 style="margin:0 0 8px;font-size:14.5px">📝 주제별 글의 특징 &amp; 소제목·사진 기준</h3>' +
+      '<h3 style="margin:0 0 8px;font-size:14.5px;display:flex;align-items:center;gap:6px">' + IC.pen + '주제별 글의 특징 &amp; 소제목·사진 기준</h3>' +
       '<p class="note">주제별 평균 사용시간(체류시간)에 맞춘 본문 분량·소제목 개수 가이드예요. 한 문단은 모바일 기준 2~3줄로 짧게 끊는 게 좋아요.</p>' +
       '<table class="gtable"><thead><tr><th>주제</th><th>소제목</th><th>사진</th><th>핵심 구성 특징</th></tr></thead>' +
       '<tbody>' + rowsHtml + '</tbody></table>' +
@@ -472,7 +487,7 @@
         return '<button class="chip" data-pick="' + esc(p) + '" aria-pressed="' +
           (STATE.pick === p ? 'true':'false') + '">' + esc(p) + '</button>';
       }).join('') + '</div>' +
-      '<label class="search"><span>🔍</span><input id="q" type="search" placeholder="키워드 검색 (예: 스타벅스, 크리스마스)" value="' + esc(STATE.q) + '"></label>' +
+      '<label class="search">' + IC.search + '<input id="q" type="search" aria-label="키워드 검색" placeholder="키워드 검색 (예: 스타벅스, 크리스마스)" value="' + esc(STATE.q) + '"></label>' +
       '</div>' +
       '<p class="summary">' + esc(s.label || s.date) + ' · ' + cards.length + '개 카드 · 키워드 ' + rows +
       '개 · <b style="color:var(--new)">new ' + news + '</b> · ▲10 이상 ' + big + '</p>';
@@ -578,7 +593,7 @@
     var line = pts.map(function(v,i){ return (i? 'L':'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
     var area = line + ' L' + x(n-1).toFixed(1) + ',' + (H-pad) + ' L' + x(0).toFixed(1) + ',' + (H-pad) + ' Z';
     var dots = pts.map(function(v,i){
-      return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + (i===n-1?3.2:1.8) + '" fill="var(--accent)"/>';
+      return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + (i===n-1?3.2:1.8) + '" fill="var(--accent)"><title>' + esc((dates[i] || '') + ' · ' + v) + '</title></circle>';
     }).join('');
     var first = pts[0], last = pts[n-1], prev = n>1 ? pts[n-2] : last;
     var diff = last - prev;
