@@ -78,6 +78,38 @@
   .ic{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
   .brand .ic{color:var(--accent-tx);width:20px;height:20px}
   h2 .ic,h3 .ic{color:var(--accent-tx)}
+  /* 한눈에 탭 차트 (색: new·상승 2색, 라이트/다크 각각 검증 통과) */
+  :root{--s-new:#c42b2e;--s-up:#1a5fd0}
+  @media (prefers-color-scheme: dark){ :root{--s-new:#e5484d;--s-up:#4c84f0} }
+  .ovg{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:760px){ .ovg{grid-template-columns:1fr 1fr} .ov.wide{grid-column:1 / -1} }
+  .ov h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}
+  .ov .note{margin:0 0 10px}
+  .hb{display:grid;grid-template-columns:minmax(0,42%) 1fr 44px;align-items:center;gap:8px;min-height:40px;font-size:13px}
+  .hl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hl small,.tag small{color:var(--tx3);font-size:12px;margin-left:5px}
+  .hl small{display:block;margin-left:0;line-height:1.2}
+  .hl a.k{display:block;overflow:hidden;text-overflow:ellipsis}
+  .ht{height:12px;background:var(--line);border-radius:0 4px 4px 0;overflow:hidden;display:flex}
+  .hf{height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+  .ht.st span{height:100%;border-right:2px solid var(--card)}
+  .ht.st span:last-child{border-radius:0 4px 4px 0}
+  .sn,.legend i.sn{background:var(--s-new)} .su,.legend i.su{background:var(--s-up)}
+  .hv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tx2)}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px;color:var(--tx2);margin:2px 0 8px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:10px;height:10px;border-radius:3px;background:var(--line);display:inline-block}
+  .legend em{font-style:normal;color:var(--tx3);margin-left:auto}
+  .sm{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  @media (min-width:760px){ .sm{grid-template-columns:repeat(4,1fr)} }
+  .smc{font-family:inherit;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 10px 6px;cursor:pointer;color:var(--tx);min-height:44px}
+  .smc svg{width:100%;height:44px;display:block;margin-top:4px}
+  .smh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:13px}
+  .smh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .smv{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .smv em{font-style:normal;font-size:12px;color:var(--tx3)} .smv em.pos{color:var(--up)} .smv em.neg{color:var(--new)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  a.tag{display:inline-flex;align-items:center;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--bg)}
   @media (prefers-reduced-motion: reduce){ *{transition:none!important;scroll-behavior:auto!important} }
   .toolbar{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
   .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -178,6 +210,7 @@
   <div class="brand"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg><span>네이버 블로그 트렌드</span><small id="stamp"></small></div>
   <div class="dates" id="dates" role="group" aria-label="수집 날짜"></div>
   <nav class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-tab="overview">한눈에</button>
     <button role="tab" data-tab="guide">글쓰기 가이드</button>
     <button role="tab" data-tab="search">검색 유입</button>
     <button role="tab" data-tab="main">메인 유입</button>
@@ -200,7 +233,7 @@
 (function(){
   var STATE = {
     dates: [], date: null, snap: null,
-    tab: 'guide', q: '', pick: '전체', view: 'cat',
+    tab: 'overview', q: '', pick: '전체', view: 'cat',
     cmp: 'idx', topic: 0
   };
 
@@ -209,6 +242,9 @@
     target: svg('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'),
     home: svg('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
     search: svg('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+    trend: svg('<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>'),
+    bars: svg('<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16h8"/><path d="M7 11h12"/><path d="M7 6h3"/>'),
+    spark: svg('<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>'),
     pen: svg('<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7.4 18.6a2 2 0 0 1-.9.5l-2.9.8.8-2.9a2 2 0 0 1 .5-.8z"/>')
   };
   var DEMO_PICK = '25-29세 여자';
@@ -349,7 +385,8 @@
     var el = document.getElementById('content');
     var s = STATE.snap;
     if (!s){ el.innerHTML = '<div class="card empty">데이터를 불러오지 못했어요.</div>'; return; }
-    if (STATE.tab === 'guide') el.innerHTML = viewGuide(s);
+    if (STATE.tab === 'overview') el.innerHTML = viewOverview(s);
+    else if (STATE.tab === 'guide') el.innerHTML = viewGuide(s);
     else if (STATE.tab === 'search') el.innerHTML = viewSearch(s);
     else if (STATE.tab === 'main') el.innerHTML = viewMain(s);
     else if (STATE.tab === 'compare') el.innerHTML = viewCompare(s);
@@ -512,6 +549,110 @@
     return html + '<div class="grid">' + body + '</div>';
   }
 
+  /* ---------- 한눈에 (도표·그래프 요약) ---------- */
+  function rise(c){ return (c && c !== '-' && c !== 'new') ? Number(c) || 0 : 0; }
+  function kwLink(k, extra){
+    return '<a class="k" target="_blank" rel="noopener" href="https://m.search.naver.com/search.naver?where=m_blog&query=' +
+      encodeURIComponent(k) + '">' + esc(k) + (extra || '') + '</a>';
+  }
+  function hbars(rows, max){ // 가로 막대 한 계열: rows = [{lab, v, txt, tip}]
+    return rows.map(function(r){
+      var w = Math.max(2, r.v / max * 100);
+      return '<div class="hb" title="' + esc(r.tip) + '"><span class="hl">' + r.lab + '</span>' +
+        '<span class="ht"><span class="hf" style="width:' + w.toFixed(1) + '%"></span></span>' +
+        '<span class="hv">' + esc(r.txt) + '</span></div>';
+    }).join('');
+  }
+  function spark(pts, W, H){
+    var n = pts.length, p = 5;
+    var x = function(i){ return p + (W - 2*p) * (n > 1 ? i/(n-1) : 0); };
+    var y = function(v){ return H - p - (H - 2*p) * (v/100); };
+    var line = pts.map(function(v,i){ return (i?'L':'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="' + line + ' L' + x(n-1).toFixed(1) + ',' + (H-p) + ' L' + x(0).toFixed(1) + ',' + (H-p) + ' Z" fill="var(--accent)" fill-opacity=".12"/>' +
+      '<path d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+      '</svg>';
+  }
+  function viewOverview(s){
+    var cats = (s.search || {}).categories || [];
+    var all = [], news = [], best = {};
+    cats.forEach(function(c){
+      (c.items || []).forEach(function(it, i){
+        var row = {k: it.k, cat: c.name, c: it.c, rank: i + 1, r: rise(it.c)};
+        all.push(row);
+        if (it.c === 'new') news.push(row);
+        if (row.r && (!best[it.k] || best[it.k].r < row.r)) best[it.k] = row;
+      });
+    });
+    var risers = Object.keys(best).map(function(k){ return best[k]; })
+      .sort(function(a,b){ return b.r - a.r; }).slice(0, 10);
+    var big = all.filter(function(x){ return x.r >= 10; }).length;
+    var home = ((s.main || {}).rate || []).filter(function(r){ return /홈판/.test(r.label); })[0];
+
+    // 1) 숫자 타일
+    var tiles = '<div class="gstats">' +
+      '<div class="gstat"><div class="gl">수집 키워드</div><div class="gv">' + all.length + '개</div><div class="gs">' + cats.length + '개 주제 × 순위</div></div>' +
+      '<div class="gstat"><div class="gl">새로 뜬 키워드</div><div class="gv" style="color:var(--new)">' + news.length + '개</div><div class="gs">순위권 신규 진입</div></div>' +
+      '<div class="gstat"><div class="gl">크게 오른 키워드</div><div class="gv" style="color:var(--up)">' + big + '개</div><div class="gs">순위 ▲10 이상</div></div>' +
+      '<div class="gstat"><div class="gl">메인 유입 중 홈판</div><div class="gv">' + (home ? home.pct.toFixed(1) + '%' : '–') + '</div><div class="gs">모바일 홈판 비중</div></div>' +
+      '</div>';
+
+    // 2) 급상승 TOP 10 (가로 막대)
+    var riseCard = '<article class="card ov"><h3>' + IC.trend + '급상승 키워드 TOP 10</h3>' +
+      '<p class="note">전 주제 통틀어 순위가 가장 많이 오른 키워드 · 누르면 네이버 블로그 검색</p>' +
+      (risers.length ? hbars(risers.map(function(x){
+        return {lab: kwLink(x.k, '<small>' + esc(x.cat) + ' ' + x.rank + '위</small>'), v: x.r, txt: '▲' + x.r,
+          tip: x.k + ' · ' + x.cat + ' ' + x.rank + '위 · 순위 ▲' + x.r};
+      }), risers[0].r) : '<div class="empty">오른 키워드가 없어요.</div>') + '</article>';
+
+    // 3) 주제별 키워드 구성 (누적 막대: new / 상승 / 나머지)
+    var mixRows = cats.map(function(c){
+      var items = c.items || [], n = items.length || 1;
+      var nw = items.filter(function(it){ return it.c === 'new'; }).length;
+      var up = items.filter(function(it){ return rise(it.c) > 0; }).length;
+      return '<div class="hb" title="' + esc(c.name + ' · new ' + nw + ' · 상승 ' + up + ' · 유지 ' + (items.length - nw - up)) + '">' +
+        '<span class="hl">' + esc(c.name) + '</span>' +
+        '<span class="ht st">' +
+          (nw ? '<span class="sn" style="width:' + (nw/n*100).toFixed(1) + '%"></span>' : '') +
+          (up ? '<span class="su" style="width:' + (up/n*100).toFixed(1) + '%"></span>' : '') +
+        '</span><span class="hv">' + nw + ' · ' + up + '</span></div>';
+    }).join('');
+    var mixCard = '<article class="card ov"><h3>' + IC.bars + '주제별 키워드 움직임</h3>' +
+      '<div class="legend"><span><i class="sn"></i>new</span><span><i class="su"></i>순위 상승</span><span><i></i>유지</span><em>숫자 = new · 상승</em></div>' +
+      mixRows + '</article>';
+
+    // 4) 주제별 15일 트렌드 (작은 그래프 여러 개)
+    var t = s.trend || {}, tds = t.dates || [];
+    var trendCard = (t.topics || []).length ? '<article class="card ov wide"><h3>' + IC.trend + '주제별 트렌드 · 최근 ' + tds.length + '일</h3>' +
+      '<p class="note">15일 중 최저=0, 최고=100으로 환산 · 숫자 옆은 전날 대비 · 누르면 크게 보기</p><div class="sm">' +
+      t.topics.map(function(tp, i){
+        var p = tp.points || [], last = p[p.length-1], prev = p.length > 1 ? p[p.length-2] : last, d = last - prev;
+        return '<button class="smc" data-tab="trend" data-topic="' + i + '" title="' + esc(tp.name + ' · 최저 ' + Math.min.apply(null,p) + ' · 최고 ' + Math.max.apply(null,p)) + '">' +
+          '<span class="smh"><b>' + esc(tp.name) + '</b><span class="smv">' + last +
+          ' <em class="' + (d > 0 ? 'pos' : d < 0 ? 'neg' : '') + '">' + (d > 0 ? '▲' : d < 0 ? '▼' : '–') + (d ? Math.abs(d) : '') + '</em></span></span>' +
+          spark(p, 160, 44) + '</button>';
+      }).join('') + '</div></article>' : '';
+
+    // 5) 조회수 지수 상위 주제 (가로 막대)
+    var cmp = [];
+    (s.compare || []).forEach(function(g){ (g.items || []).forEach(function(it){ cmp.push(it); }); });
+    cmp.sort(function(a,b){ return b.idx - a.idx; });
+    var top = cmp.slice(0, 8);
+    var cmpCard = top.length ? '<article class="card ov"><h3>' + IC.bars + '조회수 지수 상위 주제</h3>' +
+      '<p class="note">시장 평균(맛집=100 기준 상대값) · 평균 사용시간 함께</p>' +
+      hbars(top.map(function(it){
+        return {lab: esc(it.cat), v: it.idx, txt: String(it.idx), tip: it.cat + ' · 지수 ' + it.idx + ' · 평균 ' + mmss(it.sec)};
+      }), top[0].idx) + '</article>' : '';
+
+    // 6) 새로 뜬 키워드 모음
+    var newCard = '<article class="card ov"><h3>' + IC.spark + '새로 뜬 키워드 ' + news.length + '개</h3>' +
+      (news.length ? '<div class="tags">' + news.map(function(x){
+        return kwLink(x.k, '<small>' + esc(x.cat) + '</small>').replace('class="k"', 'class="k tag"');
+      }).join('') + '</div>' : '<div class="empty">새로 뜬 키워드가 없어요.</div>') + '</article>';
+
+    return tiles + '<div class="ovg">' + riseCard + mixCard + trendCard + cmpCard + newCard + '</div>';
+  }
+
   /* ---------- 메인 유입 ---------- */
   function viewMain(s){
     var m = s.main || {};
@@ -624,6 +765,7 @@
     if (!t) return;
     if (t.hasAttribute('data-tab')){
       STATE.tab = t.getAttribute('data-tab');
+      if (t.hasAttribute('data-topic')) STATE.topic = Number(t.getAttribute('data-topic'));
       if (STATE.tab !== 'search') STATE.q = '';
       render();
       // 탭이 헤더에 붙어 있으니, 아래까지 내려가 있었다면 새 탭 내용의 처음으로
