@@ -3,6 +3,8 @@
 네이버 블로그 **트렌드 분석기** — 네이버 크리에이터 어드바이저에서 수집한 날짜별 스냅샷을
 한 화면에서 읽고, 다음 글감을 고르는 데 쓰는 미니앱입니다.
 
+**바로 보기: https://mellonalog.com/naver-trends-board/** (GitHub Pages, `data/*.json`을 직접 읽음 — 새 날짜 JSON을 push하면 자동 반영)
+
 - 프런트: `index.html` (의존성 없는 단일 파일, 모바일 우선 반응형)
 - 백엔드: `app.py` (Flask + SQLite, 날짜별 스냅샷 업서트/조회 API)
 - 시드 데이터: `seed_data.py` (앱을 처음 띄울 때 넣는 기본 스냅샷)

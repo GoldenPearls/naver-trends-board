@@ -205,6 +205,38 @@
     return m + 'm' + (s<10?'0':'') + s + 's';
   }
 
+  /* ---------- data ----------
+     Flask(app.py) 있으면 api/*, 없으면(GitHub Pages) data/*.json 직접 읽기 */
+  var REPO = 'GoldenPearls/naver-trends-board';
+  var WD = ['일','월','화','수','목','금','토'];
+  function json(url){
+    return fetch(url, {cache:'no-cache'}).then(function(r){
+      if (!r.ok) throw new Error(r.status); return r.json();
+    });
+  }
+  function staticLoad(){
+    // ponytail: GitHub API 목록 조회는 IP당 시간 60회 제한, 넘으면 data/index.json 생성으로 바꿀 것
+    return json('https://api.github.com/repos/' + REPO + '/contents/data').then(function(list){
+      var dates = list.map(function(x){ return x.name; })
+        .filter(function(n){ return /^\d{4}-\d{2}-\d{2}\.json$/.test(n); })
+        .map(function(n){ return n.slice(0,10); }).sort().reverse();
+      if (!dates.length) return {ok:false};
+      return json('data/' + dates[0] + '.json').then(function(snap){
+        return {ok:true, latest:dates[0], snapshot:snap, dates:dates.map(function(d){
+          return {date:d, label:d + ' (' + WD[new Date(d + 'T00:00:00').getDay()] + ')'};
+        })};
+      });
+    });
+  }
+  function getLoad(){
+    return json('api/load').then(function(j){ if (!j || !j.ok) throw 0; return j; })
+      .catch(staticLoad);
+  }
+  function getSnap(date){
+    return json('api/snapshot?date=' + encodeURIComponent(date))
+      .catch(function(){ return json('data/' + date + '.json').then(function(s){ return {ok:true, snapshot:s}; }); });
+  }
+
   /* ---------- boot ---------- */
   function boot(){
     var d = window.initialData;
@@ -212,7 +244,7 @@
       applyLoad(d);
       render();
     } else {
-      fetch('api/load').then(function(r){ return r.json(); }).then(function(j){
+      getLoad().then(function(j){
         if (j && j.ok) { applyLoad(j); }
         render();
       }).catch(function(){ render(); });
@@ -226,7 +258,7 @@
 
   document.addEventListener('visibilitychange', function(){
     if (document.visibilityState !== 'visible') return;
-    fetch('api/load').then(function(r){ return r.json(); }).then(function(j){
+    getLoad().then(function(j){
       if (!j || !j.ok) return;
       var wasLatest = STATE.date === (STATE.snap && STATE.snap.date);
       STATE.dates = j.dates || [];
@@ -603,8 +635,7 @@
 
   function loadDate(date){
     if (!date || date === STATE.date) return;
-    fetch('api/snapshot?date=' + encodeURIComponent(date))
-      .then(function(r){ return r.json(); })
+    getSnap(date)
       .then(function(j){
         if (j && j.ok && j.snapshot){
           STATE.date = date;
